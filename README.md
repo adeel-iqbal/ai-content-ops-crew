@@ -11,12 +11,17 @@ A fully automated multi-agent system that scans the AI landscape, curates the to
 
 ## 📸 Screenshots
 
-| Email Newsletter | Discord Bot |
-|:---:|:---:|
-| ![Email 1](screenshots/1.png) | ![Discord](screenshots/5.png) |
-| ![Email 2](screenshots/2.png) | |
-| ![Email 3](screenshots/3.png) | |
-| ![Email 4](screenshots/4.png) | |
+<table align="center">
+  <tr>
+    <td><img src="screenshots/1.jpeg" width="220px" /></td>
+    <td><img src="screenshots/2.jpeg" width="220px" /></td>
+    <td rowspan="2"><img src="screenshots/5.jpeg" width="460px" /></td>
+  </tr>
+  <tr>
+    <td><img src="screenshots/3.jpeg" width="220px" /></td>
+    <td><img src="screenshots/4.jpeg" width="220px" /></td>
+  </tr>
+</table>
 
 ---
 
@@ -183,8 +188,18 @@ DISCORD_CHANNEL_ID=your-channel-id
 # Run from terminal
 python main.py
 
-# Or run via Discord bot
+# Run Discord bot (manual)
 python discord_bot.py
+
+# Run Discord bot always in background (Linux / macOS)
+nohup python discord_bot.py > bot.log 2>&1 &
+
+# Run Discord bot always in background (Windows — auto-starts on login)
+# Run this once from inside the project folder:
+schtasks /create /tn "AI-Content-Bot" /tr "\"%CD%\venv\Scripts\pythonw.exe\" \"%CD%\discord_bot.py\"" /sc ONLOGON /f
+
+# To stop and remove it:
+schtasks /delete /tn "AI-Content-Bot" /f
 ```
 
 ---
