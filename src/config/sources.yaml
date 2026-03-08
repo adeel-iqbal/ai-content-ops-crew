@@ -1,0 +1,26 @@
+rss_feeds:
+  - name: TechCrunch AI
+    url: https://techcrunch.com/category/artificial-intelligence/feed/
+  - name: The Verge AI
+    url: https://www.theverge.com/rss/ai-artificial-intelligence/index.xml
+  - name: VentureBeat AI
+    url: https://venturebeat.com/category/ai/feed/
+  - name: MIT Technology Review
+    url: https://www.technologyreview.com/feed/
+  - name: Ars Technica AI
+    url: https://feeds.arstechnica.com/arstechnica/technology-lab
+  - name: The Decoder
+    url: https://the-decoder.com/feed/
+  - name: ArXiv CS.AI
+    url: http://arxiv.org/rss/cs.AI
+  - name: Wired AI
+    url: https://www.wired.com/feed/tag/ai/latest/rss
+
+scrape_targets:
+  - name: HackerNews
+    url: https://news.ycombinator.com/
+    selector: ".titleline a"
+  - name: ProductHunt AI
+    url: https://www.producthunt.com/topics/artificial-intelligence
+  - name: GitHub Trending
+    url: https://github.com/trending?since=daily&spoken_language_code=en

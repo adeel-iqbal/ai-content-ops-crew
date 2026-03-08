@@ -1,0 +1,7 @@
+crewai>=0.108.0
+feedparser
+beautifulsoup4
+requests
+python-dotenv
+discord.py
+pyyaml

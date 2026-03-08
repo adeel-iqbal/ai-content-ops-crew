@@ -1,0 +1,229 @@
+# AI Content Ops Crew — Project Blueprint
+
+> A fully automated multi-agent system that scans the entire AI landscape globally, curates the most important stories, predicts rising trends, writes blog articles + short-form video scripts, and delivers everything via a glassmorphism dark HTML email. Triggered via terminal or Discord bot.
+
+---
+
+## Architecture
+
+```
+[Two Trigger Modes]
+        │
+   ┌────┴─────┐
+   ▼          ▼
+[Terminal]  [Discord Bot]
+python       !run command
+main.py      from phone
+   └────┬─────┘
+        ▼
+┌─────────────────┐
+│  Agent 1: Scout  │  ← RSS Feeds + Web Scraping
+└────────┬────────┘
+         ▼
+┌─────────────────────┐
+│  Agent 2: Curator    │  ← Dedup, categorize, score, rank top 5-10
+└────────┬────────────┘
+         ▼
+┌──────────────────────────┐
+│  Agent 3: Trend Predictor │  ← Flag rising vs trending vs standard
+└────────┬─────────────────┘
+         ▼
+    ┌────┴────┐
+    ▼         ▼
+┌────────┐ ┌──────────┐
+│ Agent 4 │ │ Agent 5   │
+│ Blog    │ │ Script    │
+│ Writer  │ │ Writer    │
+└────┬───┘ └────┬─────┘
+     └─────┬────┘
+           ▼
+   ┌──────────────┐
+   │ Agent 6:      │
+   │ Email Mailer  │  → Yahoo Inbox (no local saves)
+   └──────────────┘
+```
+
+---
+
+## Tech Stack
+
+| Component        | Technology                                      |
+|------------------|-------------------------------------------------|
+| Agent Framework  | CrewAI 1.9.x (sequential process)               |
+| Language         | Python 3.12 (via `uv` package manager)          |
+| LLM              | OpenAI GPT-4o-mini (`openai/gpt-4o-mini`)       |
+| RSS Parsing      | `feedparser` (5 items per feed)                  |
+| Web Scraping     | `BeautifulSoup4` + `requests`                   |
+| Email Delivery   | `smtplib` + `email.mime` (Yahoo SMTP)           |
+| Remote Trigger   | Discord Bot (`discord.py`)                      |
+| Email Style      | Glassmorphism dark (Option A)                   |
+
+---
+
+## Project File Structure
+
+```
+ai-content-ops-crew/
+├── .env                          # API keys, email credentials, Discord config
+├── requirements.txt              # Python dependencies
+├── BLUEPRINT.md                  # This file
+├── main.py                       # Entry point — runs the crew once
+├── discord_bot.py                # Discord bot — !run !status !sources !help
+├── showcase.html                 # Glassmorphism email preview (for LinkedIn portfolio)
+│
+├── src/
+│   ├── __init__.py
+│   ├── crew.py                   # CrewAI crew definition (agents + tasks + process)
+│   ├── agents/
+│   │   ├── __init__.py
+│   │   ├── scout.py              # Agent 1: The Scout
+│   │   ├── curator.py            # Agent 2: The Curator
+│   │   ├── trend_predictor.py    # Agent 3: The Trend Predictor
+│   │   ├── blog_writer.py        # Agent 4: The Blog Writer
+│   │   ├── script_writer.py      # Agent 5: The Script Writer
+│   │   └── mailer.py             # Agent 6: The Mailer
+│   │
+│   ├── tasks/
+│   │   ├── __init__.py
+│   │   ├── scout_task.py
+│   │   ├── curator_task.py
+│   │   ├── trend_task.py
+│   │   ├── blog_task.py
+│   │   ├── script_task.py
+│   │   └── mail_task.py
+│   │
+│   ├── tools/
+│   │   ├── __init__.py
+│   │   ├── rss_feed_tool.py      # RSS feed parser (8 feeds, 5 items each)
+│   │   ├── web_scraper_tool.py   # BeautifulSoup scraper (HN, ProductHunt, GitHub)
+│   │   └── email_tool.py         # SMTP email sender (Yahoo)
+│   │
+│   ├── templates/
+│   │   └── email_template.html   # Glassmorphism dark HTML email template
+│   │
+│   └── config/
+│       └── sources.yaml          # RSS feeds and websites to monitor
+│
+└── venv/                         # Python 3.12 virtual environment
+```
+
+---
+
+## Environment Variables (.env)
+
+```env
+# OpenAI
+OPENAI_API_KEY=sk-...
+
+# Email (Yahoo SMTP)
+YAHOO_EMAIL=
+YAHOO_APP_PASSWORD=
+EMAIL_RECIPIENT=
+
+# Discord Bot
+DISCORD_BOT_TOKEN=
+DISCORD_CHANNEL_ID=
+```
+
+---
+
+## Email Sections
+
+The email delivers 6 sections:
+
+| Section | Content | Count |
+|---|---|---|
+| **Top Trends** | RISING/TRENDING stories with trend reasoning + source links | 2-3 |
+| **Latest Tools & Drops** | New AI tools/products with summaries + source links | Flexible |
+| **Top AI Stories** | Top ranked stories, short summaries + source links | 5-10 |
+| **Blog Articles** | Full inline articles with hashtags | 2 fixed |
+| **Reels / TikTok Scripts** | Full scripts with hooks, visual notes, hashtags | 2 fixed |
+| **All Source Links** | Numbered list of every URL referenced | All |
+
+**Style:** Glassmorphism dark — solid hex colors only (no rgba, no gradients, no box-shadow). Purple header (`#7c3aed`), dark card backgrounds, colored borders, rounded corners. All CSS is email-client safe (Yahoo Mail, Gmail, Outlook compatible).
+
+**Rendering:** LLM outputs structured JSON only. Python (`email_tool.py`) builds deterministic HTML cards from that JSON — this guarantees consistent styling across every run.
+
+**Date:** Injected by Python (`datetime.now()`) before sending — never generated by the model. White + bold in the header.
+
+**No local saves.** Email is sent via SMTP only, nothing stored on disk.
+
+---
+
+## Agent Definitions
+
+### Agent 1: The Scout
+- **Role:** AI News Intelligence Gatherer
+- **Goal:** Collect every significant AI development from the previous 24 hours
+- **Tools:** `RSSFeedTool` (8 feeds, 5 items each), `WebScraperTool` (HN, ProductHunt, GitHub)
+- **Output:** Raw JSON list of stories with: `title`, `source`, `url`, `summary`, `timestamp`, `category_hint`
+
+### Agent 2: The Curator
+- **Role:** AI Content Strategist & Filter
+- **Goal:** Deduplicate, categorize, score, and rank top 5-10 stories
+- **Scoring:** Recency (40%) + Impact (30%) + Novelty (30%)
+- **Categories:** New Tools, Model Releases, Research, Industry Moves, Open Source, Policy
+- **Output:** Ranked list with: `rank`, `title`, `category`, `score`, `source`, `url`, `one_line_summary`
+
+### Agent 3: The Trend Predictor
+- **Role:** AI Trend Analyst & Signal Detector
+- **Goal:** Tag stories as RISING, TRENDING, or STANDARD
+- **Output:** Curated list with added: `trend_tag`, `trend_reasoning`
+
+### Agent 4: The Blog Writer
+- **Role:** Deep-Dive AI Content Writer
+- **Goal:** 2 articles (300-500 words) from top RISING/TRENDING stories
+- **Format:** Headline, opening hook, "Why This Matters", "What's Next", hashtags
+- **Rules:** Complete content only — no "Read more", no `...` cutoffs
+
+### Agent 5: The Script Writer
+- **Role:** Short-Form Video Script Creator
+- **Goal:** 2 scripts (30-60 sec) from top trending stories
+- **Format:** Hook, Context, Insight, CTA, Visual Notes, hashtags
+- **Rules:** Complete content only — no truncation
+
+### Agent 6: The Mailer
+- **Role:** Email Data Compiler & Delivery Agent
+- **Goal:** Compile all outputs into a structured JSON object and pass it to the Email Sender tool
+- **How it works:** LLM outputs JSON → `email_tool.py` builds HTML cards with hardcoded email-safe styles → sends via Yahoo SMTP
+- **SMTP:** `smtp.mail.yahoo.com`, port 587, TLS, App Password auth
+- **Rules:** Output JSON only (no HTML), never truncate, never add "Read more" links
+
+---
+
+## Setup
+
+```bash
+# Install uv (manages Python versions)
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Create venv with Python 3.12
+uv venv --python 3.12 venv
+
+# Activate and install
+source venv/bin/activate
+uv pip install -r requirements.txt
+
+# Run once from terminal
+python main.py
+
+# Or run Discord bot (keeps running)
+python discord_bot.py
+```
+
+---
+
+## Discord Bot
+
+The bot runs in `#crew-ai` channel. Start it with `python discord_bot.py` and keep it running.
+
+| Command    | Action                                    |
+|------------|-------------------------------------------|
+| `!run`     | Triggers crew, emails results when done   |
+| `!status`  | Last run time + success/fail              |
+| `!sources` | Lists monitored feeds + scrape targets    |
+| `!help`    | Command reference                         |
+
+To keep it running in background: `nohup python discord_bot.py > bot.log 2>&1 &`
+
+---
